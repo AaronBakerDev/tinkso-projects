@@ -221,7 +221,7 @@ const pull = (base: string, number: number, state: object) =>
 it("plays the project", { timeout: 600_000 }, async () => {
 	const base = await folder();
 	process.env.PATH = `${join(base, "bin")}${delimiter}${process.env.PATH}`;
-	process.env.BENV_PROJECTS_WATCH_MS = "2000";
+	process.env.TINKSO_PROJECTS_WATCH_MS = "2000";
 	await landingPictures(base);
 	const copy = await pluginCopy();
 	const s = await stage([copy.dir], base);

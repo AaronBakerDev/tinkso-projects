@@ -6,7 +6,8 @@
 // Threads a script starts or writes to together are one line: Pi draws each call of a script by itself, so the script's
 // own card draws the line, from its list of calls, and the calls' rows are folded away. The line comes as the script ends.
 //
-// `ToolCards` has no way to say that a card replaces another: the first by plugin name wins, and Pi notes the second in
+// `ToolCards` has no way to say that a card replaces another: the first by its folder in Pi wins (an installed
+// source's `dir-…`, `git-…` or `npm-…` comes before Pi's own `subagents` and `transcript`), and Pi notes the second in
 // the browser's console, once a page.
 
 import { Message } from "@earendil-works/elanor-react";

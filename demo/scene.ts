@@ -44,7 +44,7 @@ export const FILES: Readonly<Record<string, string>> = {
 };
 
 export const PULLS = {
-	crash: "https://github.com/benvinegar/waymark/pull/212",
+	crash: "https://github.com/acme/waymark/pull/212",
 };
 
 /** What the scene needs to know of where it runs. */
@@ -59,7 +59,7 @@ export type Stage = {
 };
 
 export function scripts({ base, dashboard, trail, battery, second }: Stage): Scripts {
-	const project = `const project = Object.fromEntries(["note", "add_files", "show_artifact"].map((name) => [name, (args) => tools["benv__projects__project__" + name](args)]));`;
+	const project = `const project = Object.fromEntries(["note", "add_files", "show_artifact"].map((name) => [name, (args) => tools["tinkso__projects__project__" + name](args)]));`;
 	const code = (body: string) =>
 		callAnswer("codemode", {
 			code: `${project}

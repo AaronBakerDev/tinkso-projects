@@ -5,7 +5,7 @@ import { cp, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { TEST_MODEL_PROVIDER } from "@earendil-works/pi-roam/v1/testing";
 
-export const MODELS = "benv.demo-models";
+export const MODELS = "tinkso.demo-models";
 
 /** The scripts by conversation: `main`, else the words before the colon in the thread's task. */
 export type Scripts = Readonly<Record<string, readonly string[]>>;

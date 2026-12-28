@@ -16,12 +16,12 @@ session's subagents. This is separate from Pi's own projects, which are folders 
 
 ## The sidebar
 
-Projects have a section above your sessions, the newest activity first. An amber dot means a question is waiting for you.
+Tinkso Projects have a section above your sessions, the newest activity first. An amber dot means a question is waiting for you.
 **+** makes a project with a name and a folder. A new project's empty chat offers a few ways to begin, each a first
 message for you to change.
 
-**Remove from Projects**, in a row's ⋯, only takes the project off this list. The session is then among your others below,
-and **Add to Projects** in its ⋯ puts it back with everything in it. To turn a session you already have into a project,
+**Remove from Tinkso Projects**, in a row's ⋯, only takes the project off this list. The session is then among your others below,
+and **Add to Tinkso Projects** in its ⋯ puts it back with everything in it. To turn a session you already have into a project,
 open **Project** from its **+** menu and choose **Make it a project**.
 
 ## Threads
@@ -52,13 +52,13 @@ Point at a line, or reach it with the keyboard, for its card. One thread's card 
 state. The card of several lists them all with how each stands now, and a press on one opens it. On a touch screen a tap
 shows the card. A line above the composer names the threads that work now.
 
-A thread that changes code makes a branch and a worktree under `~/.pi-projects` on its machine. If the repository isn't
+A thread that changes code makes a branch and a worktree under `~/.tinkso-projects` on its machine. If the repository isn't
 there yet, it is cloned first. The worktree is removed when the work is merged or dropped, and never while it holds
 uncommitted changes.
 
 ## Pull requests
 
-![A thread hears that checks failed on its pull request, and answers that it fixed the cause and pushed.](images/checks.png)
+![A thread hears that checks failed on its pull request.](images/checks.png)
 
 Pi asks GitHub every two minutes about the open pull requests that threads opened with `gh pr create`. The thread that
 opened one is told when
@@ -117,7 +117,7 @@ The exact words are in [`src/agents/prompt.ts`](../src/agents/prompt.ts).
 
 ## Tools for agents
 
-They exist only in a project's session, in the namespace `benv__projects__project`.
+They exist only in a project's session, in the namespace `tinkso__projects__project`.
 
 | Tool | What it does |
 | --- | --- |
@@ -152,6 +152,6 @@ npm run check
 npm test
 ```
 
-`PROJECTS_SHOTS=<folder> npm test` keeps a screenshot of each step of the end-to-end tests. Two tests need a second
+`TINKSO_PROJECTS_SHOTS=<folder> npm test` keeps a screenshot of each step of the end-to-end tests. Two tests need a second
 machine, which is yours over SSH: they are skipped unless `ssh 127.0.0.1` works without a password. To try changes in your
 own Pi, add this folder as a plugin source and press **Apply** after each edit.

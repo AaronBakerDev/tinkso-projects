@@ -1,8 +1,18 @@
 // A thread's worktree in a real repository: its own folder and branch from the remote's default branch, and no removal
 // while work in it isn't committed.
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	realpathSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, it } from "node:test";
@@ -25,8 +35,20 @@ const env = {
 	},
 } as unknown as Parameters<typeof makeWorktree>[0];
 
+/** The same without holding this process, so that several run at once. */
+const together = {
+	exec: (argv: readonly string[], options: { env?: object; onOutput?: (...args: unknown[]) => void }) =>
+		new Promise((done) => {
+			const [program, ...args] = argv;
+			const ran = spawn(program!, args, { env: { ...process.env, ...options.env, HOME: join(base, "home") } });
+			ran.stdout.on("data", (text) => options.onOutput?.(String(text), context, { stream: "stdout" }));
+			ran.stderr.on("data", (text) => options.onOutput?.(String(text), context, { stream: "stderr" }));
+			ran.on("close", (exitCode) => done({ ok: true, value: { exitCode } }));
+		}),
+} as unknown as typeof env;
+
 beforeEach(() => {
-	base = realpathSync(mkdtempSync(join(tmpdir(), "pi-projects-git-")));
+	base = realpathSync(mkdtempSync(join(tmpdir(), "tinkso-projects-git-")));
 	const origin = join(base, "origin");
 	execFileSync("git", ["init", "-q", "-b", "main", origin]);
 	writeFileSync(join(origin, "a.txt"), "one\n");
@@ -46,7 +68,7 @@ afterEach(() => rmSync(base, { recursive: true, force: true }));
 it("starts from the remote's newest default branch and leaves the repository's own work alone", async () => {
 	const made = await makeWorktree(env, repo, "threads/trailer", context);
 	assert.deepEqual(made, {
-		folder: join(base, "home/.pi-projects/films/threads-trailer"),
+		folder: join(base, "home/.tinkso-projects/films/threads-trailer"),
 		base: "origin/main",
 		fresh: true,
 	});
@@ -76,7 +98,7 @@ it("clones a repository named by its address, once per machine", async () => {
 		`[url "${join(base, "origin")}"]\n\tinsteadOf = https://github.com/acme/films.git\n`,
 	);
 	const first = await makeWorktree(env, "https://github.com/acme/films.git", "one", context);
-	assert.equal(first.folder, join(base, "home/.pi-projects/acme-films/one"));
+	assert.equal(first.folder, join(base, "home/.tinkso-projects/acme--films/one"));
 	assert.ok(existsSync(join(first.folder, "b.txt")));
 	const second = await makeWorktree(env, "https://github.com/acme/films.git", "two", context);
 	assert.equal(git(second.folder, "branch", "--show-current"), "two");
@@ -90,4 +112,55 @@ it("takes no branch git or a shell would read as something else", () => {
 	const pattern = new RegExp(BRANCH_PATTERN);
 	for (const good of ["fix-login", "threads/v1.2_x"]) assert.match(good, pattern);
 	for (const bad of ["-D", "a b", "a;b", "../x", "a//b", "a/"]) assert.doesNotMatch(bad, pattern);
+});
+
+it("clones once for threads that start together", async () => {
+	mkdirSync(join(base, "home"));
+	// Big enough that the clones overlap.
+	writeFileSync(join(base, "origin/big"), randomBytes(20_000_000));
+	git(join(base, "origin"), "add", ".");
+	git(join(base, "origin"), "commit", "-qm", "big");
+	writeFileSync(
+		join(base, "home/.gitconfig"),
+		`[url "file://${join(base, "origin")}"]\n\tinsteadOf = https://github.com/acme/films\n`,
+	);
+	const names = ["one", "two", "three", "four", "five"];
+	const made = await Promise.all(
+		names.map((name) => makeWorktree(together, "https://github.com/acme/films", name, context)),
+	);
+	for (const [at, { folder }] of made.entries()) {
+		assert.equal(git(folder, "branch", "--show-current"), names[at]);
+		assert.ok(existsSync(join(folder, "big")));
+	}
+	assert.deepEqual(readdirSync(join(base, "home/.tinkso-projects/.clones")), ["acme--films"], "nothing left over");
+	assert.equal(git(join(base, "home/.tinkso-projects/.clones/acme--films"), "status", "--short"), "");
+});
+
+it("never takes one repository for another", async () => {
+	mkdirSync(join(base, "home"));
+	const other = join(base, "other");
+	execFileSync("git", ["init", "-q", "-b", "main", other]);
+	writeFileSync(join(other, "other.txt"), "other\n");
+	git(other, "add", ".");
+	git(other, "commit", "-qm", "other");
+	writeFileSync(
+		join(base, "home/.gitconfig"),
+		`[url "${join(base, "origin")}"]\n\tinsteadOf = https://github.com/a-b/c\n[url "${other}"]\n\tinsteadOf = https://github.com/a/b-c\n`,
+	);
+	await makeWorktree(env, "https://github.com/a-b/c", "one", context);
+	const { folder } = await makeWorktree(env, "https://github.com/a/b-c", "one", context);
+	assert.ok(existsSync(join(folder, "other.txt")));
+});
+
+it("removes no worktree outside its own folder, whatever path leads there", async () => {
+	await makeWorktree(env, repo, "cut", context);
+	const mine = join(base, "home/mine");
+	git(repo, "worktree", "add", "-q", "-b", "my-own", mine);
+	await assert.rejects(
+		removeWorktree(env, `${join(base, "home/.tinkso-projects")}/../mine`, context),
+		/not a worktree/,
+	);
+	symlinkSync(mine, join(base, "home/.tinkso-projects/link"));
+	await assert.rejects(removeWorktree(env, join(base, "home/.tinkso-projects/link"), context), /not a worktree/);
+	assert.ok(existsSync(join(mine, "a.txt")));
 });

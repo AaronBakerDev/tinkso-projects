@@ -30,7 +30,7 @@ import {
 import { messages } from "./messages.ts";
 import { projectsPlugin } from "./plugin.ts";
 import { newsOf, told } from "./src/pull-requests/news.ts";
-import { readPulls } from "./src/pull-requests/pulls.ts";
+import { readPulls, stillKnown } from "./src/pull-requests/pulls.ts";
 import { serveWatch } from "./src/pull-requests/watch.ts";
 import { sameFile, samePin } from "./src/shared/items.ts";
 import { planned } from "./src/shared/plan.ts";
@@ -246,8 +246,8 @@ export default defineFacet((host) => {
 					if (open.length === 0) return [];
 					const now = await readPulls(open.map(([url]) => url));
 					const at = Date.now() as EpochMs;
-					const read = Object.fromEntries([...now].map(([url, { is }]) => [url, { is, at }]));
-					await pulls.update((before) => ({ ...before, ...read }), ctx);
+					const read = [...now].map(([url, { is }]) => [url, { is, at }] as const);
+					await pulls.update((before) => ({ ...before, ...stillKnown(before, read) }), ctx);
 					return open.flatMap(([url, before]) => {
 						const is = now.get(url);
 						return is === undefined ? [] : newsOf(url, before, is);
@@ -271,7 +271,7 @@ export default defineFacet((host) => {
 					const read = [...(await readPulls(due))].map(([url, { is }]) => [url, { is, at: now }] as const);
 					await pulls.update((before) => {
 						const kept = Object.entries(before).filter(([url]) => named.has(url));
-						return { ...Object.fromEntries(kept), ...Object.fromEntries(read) };
+						return { ...Object.fromEntries(kept), ...stillKnown(before, read) };
 					}, ctx);
 					return null;
 				},

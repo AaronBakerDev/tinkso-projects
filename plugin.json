@@ -1,7 +1,8 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
-	"name": "benv.projects",
-	"version": "0.7.0",
-	"title": "Projects",
-	"description": "Projects with an orchestrator: one long-running session splits the work into threads (subagents), listed in a panel beside it with what they published. The coding app's sidebar lists the projects and which of them need you."
+	"name": "tinkso.projects",
+	"version": "0.8.0",
+	"title": "Tinkso Projects",
+	"description": "Talk to one agent and it runs the others: it splits the work into threads, shown in a panel with what each made and which of them need you.",
+	"icon": "view_agenda"
 }

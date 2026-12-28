@@ -1,16 +1,16 @@
 {
-	"name": "@benvinegar/pi-roam-projects",
-	"version": "0.7.0",
-	"description": "Projects with an orchestrator: one long-running session splits the work into threads (subagents), listed in a panel beside it with what they published. The coding app's sidebar lists the projects and which of them need you.",
+	"name": "tinkso-projects",
+	"version": "0.8.0",
+	"description": "Talk to one agent and it runs the others: it splits the work into threads, shown in a panel with what each made and which of them need you.",
 	"keywords": [
 		"pi-roam-plugin"
 	],
-	"homepage": "https://github.com/benvinegar/pi-roam-projects#readme",
-	"bugs": "https://github.com/benvinegar/pi-roam-projects/issues",
+	"homepage": "https://github.com/AaronBakerDev/tinkso-projects#readme",
+	"bugs": "https://github.com/AaronBakerDev/tinkso-projects/issues",
 	"license": "MIT",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/benvinegar/pi-roam-projects.git"
+		"url": "git+https://github.com/AaronBakerDev/tinkso-projects.git"
 	},
 	"type": "module",
 	"files": [
@@ -24,9 +24,6 @@
 	"exports": {
 		"./contract": "./contract.ts",
 		"./contract.web": "./contract.web.ts"
-	},
-	"publishConfig": {
-		"access": "public"
 	},
 	"engines": {
 		"node": ">=26.15.1"
@@ -45,5 +42,6 @@
 		"check": "tsc -p . && biome check --error-on-warnings . && pi-roam plugin check .",
 		"test": "node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-timeout=120000 \"test/*.test.ts\"",
 		"shots": "demo/shoot.sh"
-	}
+	},
+	"private": true
 }

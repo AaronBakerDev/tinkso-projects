@@ -1,7 +1,7 @@
 // The threads' lines in a project's conversation, in the real app with real workers and scripted models: the
 // orchestrator starts four threads one by one, each of which comes to stand differently (done and given more work, waiting for a
 // person, failed, at work without steps), and the person follows them from the conversation.
-// `PROJECTS_SHOTS=<folder>` keeps a screenshot of each step; `PROJECTS_WITH=<folder>,…` adds plugins (another look).
+// `TINKSO_PROJECTS_SHOTS=<folder>` keeps a screenshot of each step; `PROJECTS_WITH=<folder>,…` adds plugins (another look).
 import assert from "node:assert/strict";
 import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -18,7 +18,7 @@ let copy: Awaited<ReturnType<typeof pluginCopy>>;
 let page: OpenedPage;
 
 beforeEach(async () => {
-	base = await realpath(await mkdtemp(join(tmpdir(), "pi-projects-lines-")));
+	base = await realpath(await mkdtemp(join(tmpdir(), "tinkso-projects-lines-")));
 	copy = await pluginCopy();
 	page = await openPage(
 		{
@@ -55,7 +55,7 @@ const NAMES = {
 /** A conversation's code: `until(sign)` holds it until the test gives the sign. */
 const code = (body: string) =>
 	callAnswer("codemode", {
-		code: `const note = (args) => tools.benv__projects__project__note(args);
+		code: `const note = (args) => tools.tinkso__projects__project__note(args);
 const until = (sign) => tools.bash({ command: "while [ ! -e ${base}/" + sign + " ]; do sleep 0.05; done" });
 ${body}`,
 	});
@@ -108,7 +108,7 @@ await until("all-end");`),
 
 const pause = (ms: number) => page.browser.evaluate(`new Promise((done) => setTimeout(done, ${ms}))`);
 const shot = async (name: string) => {
-	const folder = process.env.PROJECTS_SHOTS;
+	const folder = process.env.TINKSO_PROJECTS_SHOTS;
 	if (folder === undefined) return;
 	await pause(500);
 	await page.browser.screenshot(`${folder}/${name}.png`);

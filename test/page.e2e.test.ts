@@ -1,7 +1,7 @@
 // The whole plugin in the real app, in a browser, with real workers and a scripted model: a person makes a project in
 // the sidebar and gives the orchestrator a task; its thread shows in the panel as needing them; they open it, resolve
 // it, and take the project off the sidebar's list.
-// `PROJECTS_SHOTS=<folder>` keeps a screenshot of each step.
+// `TINKSO_PROJECTS_SHOTS=<folder>` keeps a screenshot of each step.
 import assert from "node:assert/strict";
 import { chmod, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -45,10 +45,10 @@ esac
 `;
 
 beforeEach(async () => {
-	const bin = await mkdtemp(join(tmpdir(), "pi-projects-gh-"));
+	const bin = await mkdtemp(join(tmpdir(), "tinkso-projects-gh-"));
 	await writeFile(join(bin, "gh"), GH);
 	await chmod(join(bin, "gh"), 0o755);
-	process.env.BENV_PROJECTS_WATCH_MS = "1500";
+	process.env.TINKSO_PROJECTS_WATCH_MS = "1500";
 	process.env.PATH = `${bin}${delimiter}${process.env.PATH}`;
 	copy = await pluginCopy();
 	page = await openPage(
@@ -81,7 +81,7 @@ async function projectOf(ctx: Ctx, session: WorkspaceId) {
 }
 
 const shot = async (name: string) => {
-	const folder = process.env.PROJECTS_SHOTS;
+	const folder = process.env.TINKSO_PROJECTS_SHOTS;
 	if (folder !== undefined) await page.browser.screenshot(`${folder}/${name}.png`);
 };
 
@@ -103,7 +103,7 @@ it("runs a project from its first message to a resolved thread", async () => {
 					code: 'const task = "Send comments to the agent."; let name = "It waited"; try { await tools.pi__subagents__tools__spawn({ name, task, once: true }); } catch (error) { if (String(error).includes("never waits")) name = "Export comments"; } return await tools.pi__subagents__tools__spawn({ name, task });',
 				}),
 				callAnswer("codemode", {
-					code: 'const here = (await tools.bash({ command: "mkdir -p films outside && echo one > notes.md && echo two > films/cut.txt && pwd" })).output.trim(); await tools.benv__projects__project__add_files({ paths: [here + "/films/cut.txt"] }); await tools.benv__projects__project__remember({ line: "Films are 1080p" }); await tools.bash({ command: "git init -q repo && cd repo && git -c user.name=T -c user.email=t@t commit -qm one --allow-empty" }); const tree = await tools.benv__projects__project__make_worktree({ repo: here + "/repo", branch: "t" + Date.now() + Math.floor(Math.random() * 1e6) }); const now = (await tools.bash({ command: "pwd" })).output.trim(); await tools.benv__projects__project__remove_worktree({ folder: tree.folder }); const back = (await tools.bash({ command: "pwd" })).output.trim(); if (now === tree.folder && back.endsWith("/repo")) await tools.benv__projects__project__remember({ line: "A thread moved" }); const doc = await tools.pi__markdown_documents__document__make({ name: "Film studio", markdown: "# Films" }); await tools.benv__projects__project__show_artifact({ artifact: doc.document }); const png = "iVBORw0KGgoAAAANSUhEUgAAAKAAAABkCAIAAACO1KzYAAABD0lEQVR42u3cMQ0AIAxFwapjwRpeWNCEjnro0KG5hP0n79aG+HeX3zqv/Oz27IbQgIUGLDRgwIDtArYL2C5gwEIDFhqw0IDtArYL2C5gwEIDFhqw0IABtwKLNXsXMGChAQsNGDBgu4DtArYLGLDQgIUGLDRgu4DtArYLGLDQgIUGLDRgwL3AYrmqFBqw0IABA7YL2C5gu4ABCw1YaMBCA7YL2C5gu4ABCw1YaMBCAwYM2K5/suy6qrQLGLDQgIUGLDRgu4DtArYLGLDQgIUGLDRgu4DtArYLGLDQgIUGLLR/siC5qrQL2C5gu4ABCw1YaMBCA7YL2C5gu4ABCw1YaMBCAwYM2C5gu4ABCz16NwETKTm39+H1IwAAAABJRU5ErkJggg=="; await tools.bash({ command: "echo " + png + " | base64 -d > frame.png; gh pr create --fill" }); await tools.benv__projects__project__add_files({ paths: [here + "/frame.png"] }); for (const n of [21, 22, 23]) await tools.benv__projects__project__note({ line: "The export works", status: "ready", pull_request: "https://github.com/acme/films/pull/" + n });  return await tools.pi__things__workspace__ask({ question: "Should resolved comments be sent too?", choices: ["Yes", "No"] });',
+					code: 'const here = (await tools.bash({ command: "mkdir -p films outside && echo one > notes.md && echo two > films/cut.txt && pwd" })).output.trim(); await tools.tinkso__projects__project__add_files({ paths: [here + "/films/cut.txt"] }); await tools.tinkso__projects__project__remember({ line: "Films are 1080p" }); await tools.bash({ command: "git init -q repo && cd repo && git -c user.name=T -c user.email=t@t commit -qm one --allow-empty" }); const tree = await tools.tinkso__projects__project__make_worktree({ repo: here + "/repo", branch: "t" + Date.now() + Math.floor(Math.random() * 1e6) }); const now = (await tools.bash({ command: "pwd" })).output.trim(); await tools.tinkso__projects__project__remove_worktree({ folder: tree.folder }); const back = (await tools.bash({ command: "pwd" })).output.trim(); if (now === tree.folder && back.endsWith("/repo")) await tools.tinkso__projects__project__remember({ line: "A thread moved" }); const doc = await tools.pi__markdown_documents__document__make({ name: "Film studio", markdown: "# Films" }); await tools.tinkso__projects__project__show_artifact({ artifact: doc.document }); const png = "iVBORw0KGgoAAAANSUhEUgAAAKAAAABkCAIAAACO1KzYAAABD0lEQVR42u3cMQ0AIAxFwapjwRpeWNCEjnro0KG5hP0n79aG+HeX3zqv/Oz27IbQgIUGLDRgwIDtArYL2C5gwEIDFhqw0IDtArYL2C5gwEIDFhqw0IABtwKLNXsXMGChAQsNGDBgu4DtArYLGLDQgIUGLDRgu4DtArYLGLDQgIUGLDRgwL3AYrmqFBqw0IABA7YL2C5gu4ABCw1YaMBCA7YL2C5gu4ABCw1YaMBCAwYM2K5/suy6qrQLGLDQgIUGLDRgu4DtArYLGLDQgIUGLDRgu4DtArYLGLDQgIUGLLR/siC5qrQL2C5gu4ABCw1YaMBCA7YL2C5gu4ABCw1YaMBCAwYM2C5gu4ABCz16NwETKTm39+H1IwAAAABJRU5ErkJggg=="; await tools.bash({ command: "echo " + png + " | base64 -d > frame.png; gh pr create --fill" }); await tools.tinkso__projects__project__add_files({ paths: [here + "/frame.png"] }); for (const n of [21, 22, 23]) await tools.tinkso__projects__project__note({ line: "The export works", status: "ready", pull_request: "https://github.com/acme/films/pull/" + n });  return await tools.pi__things__workspace__ask({ question: "Should resolved comments be sent too?", choices: ["Yes", "No"] });',
 				}),
 				"The export works. I need one decision.",
 				"I started a thread for the export.",
@@ -376,7 +376,7 @@ it("runs a project from its first message to a resolved thread", async () => {
 	await browser.click("[data-projects-row] [data-coding-more]");
 	await browser.settled('[role="menu"]');
 	await browser.evaluate(
-		"[...document.querySelectorAll('[role=\"menuitem\"]')].find((e) => e.textContent.includes('Remove from Projects')).setAttribute('data-test-remove', '')",
+		"[...document.querySelectorAll('[role=\"menuitem\"]')].find((e) => e.textContent.includes('Remove from Tinkso Projects')).setAttribute('data-test-remove', '')",
 	);
 	await browser.click("[data-test-remove]");
 	await browser.wait("document.querySelector('[data-projects-row]') === null");
@@ -386,7 +386,7 @@ it("runs a project from its first message to a resolved thread", async () => {
 	await browser.settled('[role="menu"]');
 	await shot("7b-add-to-projects");
 	await browser.evaluate(
-		"[...document.querySelectorAll('[role=\"menuitem\"]')].find((e) => e.textContent.includes('Add to Projects')).setAttribute('data-test-add', '')",
+		"[...document.querySelectorAll('[role=\"menuitem\"]')].find((e) => e.textContent.includes('Add to Tinkso Projects')).setAttribute('data-test-add', '')",
 	);
 	await browser.click("[data-test-add]");
 	await browser.settled("[data-projects-row]");
@@ -415,7 +415,7 @@ it("refuses a thread on a machine the person didn't tick", async () => {
 			by: page.as,
 			script: [
 				callAnswer("codemode", {
-					code: 'try { await tools.pi__subagents__tools__spawn({ name: "Here", task: "Go." }); } catch (error) { await tools.benv__projects__project__remember({ line: String(error).slice(0, 300) }); } return 1;',
+					code: 'try { await tools.pi__subagents__tools__spawn({ name: "Here", task: "Go." }); } catch (error) { await tools.tinkso__projects__project__remember({ line: String(error).slice(0, 300) }); } return 1;',
 				}),
 				"Done.",
 			],
@@ -517,7 +517,7 @@ it("starts a thread on a ticked machine given by its name, as by its id, and on 
 					code: `const went = [];
 for (const [at, machine] of ${JSON.stringify(asks)}.entries())
 	went.push(await tools.pi__subagents__tools__spawn({ name: "Thread " + at, task: "Go.", tools: [], location: { machine, folder: ${JSON.stringify(tmpdir())} } }).then(() => "started", (error) => (String(error).includes("chose where") ? "refused" : String(error))));
-await tools.benv__projects__project__remember({ line: went.join(", ") });`,
+await tools.tinkso__projects__project__remember({ line: went.join(", ") });`,
 				}),
 				"Done.",
 			],
@@ -562,7 +562,7 @@ it("tells a newcomer apart what is new, missing and Pi's own", async () => {
 			by: page.as,
 			script: [
 				callAnswer("codemode", {
-					code: `const project = (name, args) => tools["benv__projects__project__" + name](args);
+					code: `const project = (name, args) => tools["tinkso__projects__project__" + name](args);
 let main = true;
 try { await tools.pi__subagents__tools__spawn({ name: "Draw the header", task: "Go." }); } catch { main = false; }
 if (!main) { await project("add_files", { paths: ["/nowhere/header.png"] }); await project("note", { line: "The header is drawn", status: "ready" }); return; }
@@ -597,7 +597,8 @@ await project("show_artifact", { artifact: document });`,
 	// Its tab is cut off at the panel's edge, where the browser's own press misses it.
 	await browser.evaluate("document.querySelector('[data-projects-tab=\"view\"]').click()");
 	await browser.settled('[data-projects-view="shown"]');
-	await browser.click('[data-projects-tab="threads"]');
+	// The tabs may still scroll to the view's, and a press at a place would meet the tab beside it.
+	await browser.evaluate("document.querySelector('[data-projects-tab=\"threads\"]').click()");
 	await browser.wait(`${artifact} !== null && !${artifact}.textContent.includes('New')`);
 	await browser.evaluate("new Promise((done) => setTimeout(done, 1200))");
 	await shot("11-seen-in-a-view");
@@ -609,10 +610,10 @@ await project("show_artifact", { artifact: document });`,
 		await browser.evaluate(`${found}.click()`);
 	};
 	await press("New here");
-	await browser.wait("document.querySelector('[data-sheet-frame]')?.textContent.includes('Project with threads')");
+	await browser.wait("document.querySelector('[data-sheet-frame]')?.textContent.includes('Tinkso Project')");
 	await browser.evaluate("new Promise((done) => setTimeout(done, 600))");
 	await shot("12-new-here");
-	await press("Project with threads");
+	await press("Tinkso Project");
 	await browser.wait(
 		"document.querySelector('[data-sheet-frame]')?.textContent.includes('A project lives in a session')",
 	);

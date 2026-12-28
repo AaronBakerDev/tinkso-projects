@@ -12,7 +12,7 @@ export type ThreadsSpot =
 	| { readonly kind: "thread"; readonly conversation: ConversationKey }
 	| undefined;
 
-export const projectsWeb = plugin("benv.projects");
+export const projectsWeb = plugin("tinkso.projects");
 
 /** The project panel, beside the orchestrator's conversation. Its id is from when it was called Threads: saved layouts name it. */
 export const ThreadsPane = projectsWeb.sidePart<ThreadsSpot>("threads");

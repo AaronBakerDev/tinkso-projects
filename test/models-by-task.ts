@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { TEST_MODEL_PROVIDER } from "@earendil-works/pi-roam/v1/testing";
 
 /** The models' plugin; a thing of its kind `.faux` takes the scripts as JSON, by key. */
-export const MODELS = "benv.test-models";
+export const MODELS = "tinkso.test-models";
 
 /**
  * Pi Roam's scripted models with a script for each conversation, by the first word of its first message when that ends

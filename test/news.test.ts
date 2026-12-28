@@ -1,10 +1,11 @@
 // News of a thread's pull request: what wakes the thread, once each, and who on GitHub counts.
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import type { EpochMs } from "@earendil-works/pi-roam/v1";
 import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
 import type { Watched } from "../contract.ts";
 import { newsOf, newsText, type PullNow, told, WAKES_MAX } from "../src/pull-requests/news.ts";
-import { pullNow } from "../src/pull-requests/pulls.ts";
+import { pullNow, stillKnown } from "../src/pull-requests/pulls.ts";
 
 const url = "https://github.com/acme/films/pull/7";
 const fresh: Watched = { conversation: "2" as ConversationKey, failed: "", conflict: "", said: "", wakes: 0 };
@@ -57,4 +58,15 @@ it("hears only people who can write to the repository, never the author, and quo
 	const said = of(word("mo", "MEMBER", "2026-01-02"), word("stranger", "NONE", "2026-01-05"));
 	assert.deepEqual(said, { at: "2026-01-02", by: "mo" });
 	assert.doesNotMatch(newsText(newsOf(url, fresh, now({ said }))[0]!), /Ignore/);
+});
+
+it("keeps what it knew of a pull request while GitHub gives no answer", () => {
+	const at = (time: number) => time as EpochMs;
+	const open = { state: "open", checks: "passed", title: "Export" } as const;
+	const none = { state: "unknown", checks: "none", title: "" } as const;
+	const before = { [url]: { is: open, at: at(1) } };
+	assert.deepEqual(stillKnown(before, [[url, { is: none, at: at(2) }]]), { [url]: { is: open, at: at(2) } });
+	assert.deepEqual(stillKnown({}, [[url, { is: none, at: at(2) }]]), { [url]: { is: none, at: at(2) } });
+	const merged = { ...open, state: "merged" } as const;
+	assert.deepEqual(stillKnown(before, [[url, { is: merged, at: at(2) }]]), { [url]: { is: merged, at: at(2) } });
 });

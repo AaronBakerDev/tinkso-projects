@@ -1,8 +1,8 @@
-# Projects for Pi Roam
+# Tinkso Projects
 
 **Talk to one agent. It runs the others.**
 
-![A project: on the left the chat with its agent, on the right the panel with its threads. One waits for a decision, one is ready for review with a pull request, three are working.](docs/images/hero.png)
+![A project: on the left the chat with its agent, on the right the panel with its threads. One waits for a decision, one failed, two are working.](docs/images/hero.png)
 
 Tell it what has to happen. It splits the work into threads that run at the same time, and the ones that touch code get a git worktree of their own. The panel shows where each of them stands. Open one and talk to it directly, or leave it alone until it has a question.
 
@@ -11,10 +11,10 @@ Tell it what has to happen. It splits the work into threads that run at the same
 In Pi Roam, press the gear at the bottom of the sidebar and open **Plugins** under **This Pi**. Choose **Add plugin** and enter:
 
 ```text
-git:github.com/benvinegar/pi-roam-projects
+git:github.com/AaronBakerDev/tinkso-projects
 ```
 
-Then press **+** next to Projects in the sidebar.
+Then press **+** next to Tinkso Projects in the sidebar.
 
 You need Pi Roam 1.12 or newer, and `git` and `npm` on the machine it runs on. Pi's installer doesn't bring npm. Without it, all you see is "installing its dependencies failed". For pull requests you also need [`gh`](https://cli.github.com).
 
@@ -48,6 +48,10 @@ Or a checklist, or a map. Pi makes it in the project and gives it a tab beside t
 
 Shared memory, pinned files, limits and the tools agents get are in the [reference](docs/reference.md). What changed is in the [changelog](CHANGELOG.md).
 
-The screenshots show the real plugin with a made-up app and scripted agents. [`demo/`](demo/README.md) takes them again.
+The first picture is this version's; those further down were taken before it got its name. [`demo/`](demo/README.md) takes them again.
 
-[MIT](LICENSE)
+## Where it comes from
+
+Tinkso Projects is Tinkso's version of [Projects for Pi Roam](https://github.com/benvinegar/pi-roam-projects) by Ben
+Vinegar, taken at `dc94e01`. Both are under the [MIT license](LICENSE), which asks that his copyright line stays.
+To look at what is new there: `git fetch upstream && git log main..upstream/main`.

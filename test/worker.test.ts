@@ -58,7 +58,7 @@ it("tells the orchestrator its role and goal, and takes a note", async () => {
 
 	// The test worker has no subagents plugin, so the note is the main conversation's own.
 	h.respond([
-		script('return await tools.benv__projects__project__note({ line: "First cut is ready" });'),
+		script('return await tools.tinkso__projects__project__note({ line: "First cut is ready" });'),
 		fauxAssistantMessage([fauxText("Noted.")]),
 	]);
 	assert.equal((await h.ask("Note it.", context)).status, "done");
@@ -76,7 +76,7 @@ it("tells the orchestrator its role and goal, and takes a note", async () => {
 	// Steps, then how many are done, each alone: the line stays.
 	h.respond([
 		script(
-			'const note = tools.benv__projects__project__note; const refused = await note({ status: "ready" }).then(() => "", String); await note({ steps: ["Cut it", "Share it"] }); await note({ done: 1 }); return refused;',
+			'const note = tools.tinkso__projects__project__note; const refused = await note({ status: "ready" }).then(() => "", String); await note({ steps: ["Cut it", "Share it"] }); await note({ done: 1 }); return refused;',
 		),
 		fauxAssistantMessage([fauxText("Noted.")]),
 	]);

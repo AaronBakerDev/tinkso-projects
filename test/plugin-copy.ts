@@ -11,8 +11,10 @@ const LEFT_OUT = new Set(["node_modules", "test", ".git"]);
 
 /** A fresh copy's folder, and its removal. */
 export async function pluginCopy(): Promise<{ readonly dir: string; readonly remove: () => Promise<void> }> {
-	const base = await realpath(await mkdtemp(join(tmpdir(), "pi-projects-")));
-	const dir = join(base, "pi-projects");
+	const base = await realpath(await mkdtemp(join(tmpdir(), "tinkso-projects-")));
+	// Named as an installed Pi names a source's folder: where two plugins draw one tool's card, Pi takes the first by
+	// folder, and the threads' lines (`src/chat/thread-lines.tsx`) need to come before Pi's own `subagents`.
+	const dir = join(base, "dir-tinkso-projects");
 	await cp(ROOT, dir, { recursive: true, filter: (path) => path === ROOT || !LEFT_OUT.has(basename(path)) });
 	return { dir, remove: () => rm(base, { recursive: true, force: true }) };
 }

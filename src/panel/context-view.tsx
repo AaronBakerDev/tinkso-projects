@@ -39,7 +39,7 @@ const NO_FILES: readonly ProjectFile[] = [];
 const NO_PINS: readonly Pin[] = [];
 
 /** What a dragged row carries: its key. A type of its own, so nothing else dropped here is taken for a row. */
-const DRAGGED = "application/x-benv-projects-item";
+const DRAGGED = "application/x-tinkso-projects-item";
 
 /** How many files make a search worth its room. */
 const SEARCH_FROM = 8;

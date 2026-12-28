@@ -44,7 +44,7 @@ let base: string;
 let copy: Awaited<ReturnType<typeof pluginCopy>>;
 let page: OpenedPage;
 beforeEach(async () => {
-	base = await realpath(await mkdtemp(join(tmpdir(), "pi-projects-machines-")));
+	base = await realpath(await mkdtemp(join(tmpdir(), "tinkso-projects-machines-")));
 	copy = await pluginCopy();
 	page = await openPage(
 		{
@@ -95,7 +95,7 @@ const machines = () =>
 /** The scripts' own words: `tried` says how each spawn at `machine` went, `keep` puts a line where the test reads it. */
 const code = (body: string) =>
 	callAnswer("codemode", {
-		code: `const keep = (line) => tools.benv__projects__project__remember({ line });
+		code: `const keep = (line) => tools.tinkso__projects__project__remember({ line });
 const tried = async (machine) => {
 	const name = "At " + (machine ?? "home") + Math.random();
 	try {
@@ -193,7 +193,7 @@ it("lets a thread go on where it runs, whatever is ticked now", SSH, async () =>
 	const { pi, device, workshop } = await machines();
 	const made = (name: string) =>
 		callAnswer("codemode", {
-			code: `await tools.benv__projects__project__add_files({ paths: [${JSON.stringify(join(base, name))}] });`,
+			code: `await tools.tinkso__projects__project__add_files({ paths: [${JSON.stringify(join(base, name))}] });`,
 		});
 	const session = await begin(pi, {
 		main: [

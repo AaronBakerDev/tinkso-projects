@@ -1,4 +1,4 @@
-// The project kind (`benv.projects.project`): one lives in a session and makes that session a project's orchestrator.
+// The project kind (`tinkso.projects.project`): one lives in a session and makes that session a project's orchestrator.
 // It holds the instructions a person writes (`goal`, their name in 0.1.0), a one-line note per thread, the files added
 // to the project from anywhere on a machine, and what is pinned. Threads are the session's subagents, so nothing
 // about them but the note is kept here: running, failed and resolved (archived) are the sessions plugin's.

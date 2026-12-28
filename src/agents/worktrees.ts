@@ -19,10 +19,20 @@ const MAKE = `set -e
 repo=$1
 case "$1" in https://github.com/*|git@github.com:*)
 	slug=\${1#*github.com?}; slug=\${slug%.git}
-	repo="$HOME/.pi-projects/.clones/$(printf %s "$slug" | tr / -)"
+	# An owner's name never ends with "-" nor holds "--", so no two repositories share a folder.
+	name="\${slug%%/*}--\${slug#*/}"
+	repo="$HOME/.tinkso-projects/.clones/$name"
 	if [ ! -d "$repo/.git" ]; then
-		mkdir -p "$HOME/.pi-projects/.clones"
-		git clone --quiet -- "$1" "$repo" >&2 || gh repo clone "$slug" "$repo" -- --quiet >&2
+		mkdir -p "$HOME/.tinkso-projects/.clones"
+		# Threads start together: each clones aside, and the first one done gives the others its clone.
+		aside=$(mktemp -d "$HOME/.tinkso-projects/.clones/.new-XXXXXX")
+		trap 'rm -rf "$aside"' EXIT
+		git clone --quiet -- "$1" "$aside/$name" >&2 || gh repo clone "$slug" "$aside/$name" -- --quiet >&2
+		if [ ! -d "$repo/.git" ]; then
+			mv "$aside/$name" "$repo"
+			# Another came first in between: mv then put this clone inside of theirs.
+			rm -rf "\${repo:?}/$name"
+		fi
 	fi ;;
 esac
 cd "$repo"
@@ -30,16 +40,19 @@ common=$(git rev-parse --path-format=absolute --git-common-dir)
 fresh=no
 if git fetch --quiet origin 2>/dev/null; then fresh=yes; fi
 base=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD || git rev-parse --abbrev-ref HEAD)
-folder="$HOME/.pi-projects/$(basename "$(dirname "$common")")/$(printf %s "$2" | tr / -)"
+folder="$HOME/.tinkso-projects/$(basename "$(dirname "$common")")/$(printf %s "$2" | tr / -)"
 git worktree add --quiet --no-track -b "$2" "$folder" "$base" >&2
 printf '%s\\n%s\\n%s\\n' "$folder" "$base" "$fresh"`;
 
 /** \`$1\` a worktree's folder. git refuses one with uncommitted work, and keeps its branch. */
 const REMOVE = `set -e
-case "$1" in "$HOME"/.pi-projects/*) ;; *) echo "not a worktree made here" >&2; exit 1 ;; esac
 cd "$1"
+folder=$(cd "$(git rev-parse --show-toplevel)" && pwd -P)
+# Where it really is, whatever ".." or links the path went through.
+made=$(cd "$HOME/.tinkso-projects" 2>/dev/null && pwd -P) || made=
+case "$folder" in "\${made:-/nowhere}"/.clones/*) made= ;; esac
+case "$folder" in "\${made:-/nowhere}"/*) ;; *) echo "not a worktree made here" >&2; exit 1 ;; esac
 common=$(git rev-parse --path-format=absolute --git-common-dir)
-folder=$(git rev-parse --show-toplevel)
 cd "$common"
 git worktree remove "$folder" >&2
 rmdir "$(dirname "$folder")" 2>/dev/null || true

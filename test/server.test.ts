@@ -7,6 +7,7 @@ import { type KindServer, kindServer, within } from "@earendil-works/pi-roam/v1/
 import { ProjectKind, VIEWS_KEPT } from "../contract.ts";
 import { projectsPlugin } from "../plugin.ts";
 import server from "../server.ts";
+import { everyRow, projectList } from "../src/pull-requests/watch.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
@@ -68,4 +69,16 @@ it("keeps a view's name and artifact apart", async () => {
 		for (let n = 0; n < VIEWS_KEPT; n++) await ref.addView!({}, ctx);
 		await assert.rejects(ref.addView!({}, ctx));
 	});
+});
+
+it("watches the pull requests of every project, however many there are", async () => {
+	const made = 130;
+	for (let n = 0; n < made; n++) await k.thingIn(k.pi);
+	const [first, all] = await k.host.root(async (ctx) => {
+		const list = await projectList(k.pi, ctx);
+		const { rows } = await until(list.list, (now) => now !== undefined, ctx);
+		return [rows.length, (await everyRow(list, ctx)).length];
+	}, context);
+	assert.ok(first! < made, `the first page (${first}) leaves some out`);
+	assert.equal(all, made);
 });

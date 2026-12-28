@@ -2,7 +2,7 @@
 // where it may not read one, a pull request shows by its number alone.
 
 import { execFile } from "node:child_process";
-import type { PullState } from "../../contract.ts";
+import type { PullState, Pulls } from "../../contract.ts";
 import type { PullNow } from "./news.ts";
 
 /** Where `gh` may be: an app started from the desktop has none of the shell's PATH. */
@@ -47,6 +47,13 @@ export async function readPulls(urls: readonly string[]): Promise<ReadonlyMap<st
 	};
 	await Promise.all(Array.from({ length: Math.min(AT_ONCE, urls.length) }, next));
 	return read;
+}
+
+/** `read`, where GitHub gave no answer (offline, a limit) with the state known before: a guess less is no news. */
+export function stillKnown(before: Pulls, read: readonly (readonly [string, Pulls[string]])[]): Pulls {
+	return Object.fromEntries(
+		read.map(([url, { is, at }]) => [url, { is: is.state === "unknown" ? (before[url]?.is ?? is) : is, at }]),
+	);
 }
 
 const UNKNOWN: PullNow = {

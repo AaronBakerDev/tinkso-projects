@@ -1,6 +1,19 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.0]
+
+The first version as Tinkso Projects (`tinkso.projects`). Worktrees lie under `~/.tinkso-projects`.
+
+Fixed:
+
+- Threads that start together on a repository not yet on the machine no longer fail on each other's half-made clone.
+- Two repositories such as `a-b/c` and `a/b-c` no longer share a clone, which gave a thread the wrong one.
+- Removing a worktree checks where the folder really is: a path with `..` or a link reached worktrees made elsewhere.
+- Pull requests are followed in every project, not only in those on the list's first page.
+- A pull request keeps its state while GitHub gives no answer, and one thread that can't be told its news no longer
+  holds back the others'.
+
+From the original, since its 0.7.0:
 
 - The conversation shows where work goes to a thread and which thread a reply comes from: a line with the thread's name,
   which opens it. Pointing at it shows the thread's steps and state.
